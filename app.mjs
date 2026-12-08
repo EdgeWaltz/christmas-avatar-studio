@@ -1,4 +1,4 @@
-import { createStickers, stickerSpecs } from './stickers.mjs';
+import { createStickers, stickerSpecs } from './stickers.mjs?v=3';
 
 const byId = id => document.getElementById(id);
 const portrait = byId('portrait');
@@ -14,7 +14,11 @@ const status = byId('status');
 const shelf = byId('stickers');
 const adjust = document.querySelector('.adjust');
 const mobile = matchMedia('(max-width: 770px)');
-const art = createStickers();
+const picker = byId('layer-picker');
+const art = await createStickers().catch(error => {
+  status.textContent = '饰品加载失败，请刷新页面重试。';
+  throw error;
+});
 const hint = '拖动照片上的装饰可调整位置。';
 const items = [];
 let selected = null;
@@ -36,7 +40,7 @@ function defaultPlacement(kind) {
 
 export function hatPlacement(box, width, height, eyes = []) {
   const smallSide = Math.min(width, height);
-  const scale = clamp(box.width * 1.68 / smallSide, .06, 2.5);
+  const scale = clamp(box.width * 1.54 / smallSide, .06, 2.5);
   const left = eyes[0];
   const right = eyes[1];
   const tilt = left && right
@@ -44,7 +48,7 @@ export function hatPlacement(box, width, height, eyes = []) {
   const yaw = tilt > 90 ? tilt - 180 : tilt < -90 ? tilt + 180 : tilt;
   return {
     x: clamp((box.originX + box.width * .59) / width, 0, 1),
-    y: clamp((box.originY - box.height * .1 - scale * smallSide * .22) / height, 0, 1),
+    y: clamp((box.originY - box.height * .1 - scale * smallSide * .29) / height, 0, 1),
     scale,
     rotation: Math.round(clamp(yaw - 10, -55, 55)),
   };
@@ -77,7 +81,17 @@ function position(item) {
   item.el.style.setProperty('--angle', item.rotation + 'deg');
 }
 
+function updatePicker() {
+  const placeholder = new Option('没有饰品');
+  placeholder.disabled = true;
+  picker.replaceChildren(placeholder, ...items.map((item, index) => (
+    new Option((index + 1) + '. ' + stickerSpecs[item.kind][0])
+  )));
+}
+
 function refresh() {
+  picker.disabled = !items.length;
+  picker.selectedIndex = items.indexOf(selected) + 1;
   byId('compare').setAttribute('aria-pressed', comparing);
   byId('compare').lastChild.textContent = comparing ? ' 查看装饰' : ' 查看原图';
   layers.hidden = comparing;
@@ -85,7 +99,7 @@ function refresh() {
   for (const button of shelf.children) button.setAttribute('aria-pressed', button.dataset.kind === selected?.kind);
   byId('clear').disabled = !items.length;
   byId('compare').disabled = !items.length;
-  byId('remove').disabled = !selected || comparing;
+  byId('remove').disabled = !selected;
   size.disabled = angle.disabled = !selected || comparing;
   byId('auto').disabled = finding;
   byId('save').disabled = saving;
@@ -103,9 +117,10 @@ function removeSelected() {
   selected.el.remove();
   items.splice(index, 1);
   selected = items[Math.min(index, items.length - 1)] ?? null;
-  if (!selected) comparing = false;
+  comparing = false;
+  updatePicker();
   refresh();
-  tell('已移除装饰。');
+  tell('已删除选中的饰品。');
 }
 
 function clear() {
@@ -113,6 +128,7 @@ function clear() {
   layers.replaceChildren();
   selected = null;
   comparing = false;
+  updatePicker();
   refresh();
 }
 
@@ -133,6 +149,7 @@ function add(kind, placement = defaultPlacement(kind)) {
   layers.append(el);
   const item = { kind, ...placement, el };
   items.push(item);
+  updatePicker();
   el.addEventListener('click', () => {
     selected = item;
     refresh();
@@ -296,11 +313,12 @@ async function save() {
     ctx.drawImage(image, 0, 0, output.width, output.height);
     for (const { kind, x, y, scale, rotation } of decorations) {
       const width = scale * Math.min(output.width, output.height);
-      const height = width * .7;
+      const sprite = art[kind].canvas;
+      const height = width * sprite.height / sprite.width;
       ctx.save();
       ctx.translate(x * output.width, y * output.height);
       ctx.rotate(rotation * Math.PI / 180);
-      ctx.drawImage(art[kind].canvas, -width / 2, -height / 2, width, height);
+      ctx.drawImage(sprite, -width / 2, -height / 2, width, height);
       ctx.restore();
     }
     const blob = await new Promise(resolve => output.toBlob(resolve, 'image/png'));
@@ -343,6 +361,11 @@ drop.addEventListener('drop', event => {
 });
 byId('compare').addEventListener('click', () => { comparing = !comparing; refresh(); });
 byId('clear').addEventListener('click', () => { clear(); tell('已清空装饰。'); });
+picker.addEventListener('change', () => {
+  selected = items[picker.selectedIndex - 1] ?? null;
+  comparing = false;
+  refresh();
+});
 byId('remove').addEventListener('click', removeSelected);
 byId('auto').addEventListener('click', autoHat);
 byId('save').addEventListener('click', save);

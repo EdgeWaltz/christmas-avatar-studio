@@ -8,8 +8,9 @@
   <meta name="site-kind" content="software">
   <meta name="description" content="上传照片，加上圣诞帽、鹿角和雪花。你可以自动戴帽、手动调整，再下载你的圣诞头像。">
   <title>圣诞头像工坊</title>
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script type="module" src="./app.mjs?v=2"></script>
+  <link rel="preload" as="image" href="./assets/christmas-stickers.png">
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script type="module" src="./app.mjs?v=3"></script>
 </head>
 <body>
   <header class="site-header">
@@ -55,7 +56,11 @@
         <div class="panel-body">
           <div class="stickers" id="stickers" aria-label="选择装饰"></div>
           <div class="adjust">
-            <div class="adjust-head"><h3>调整装饰</h3><button class="quiet" id="remove">移除选中</button></div>
+            <div class="adjust-head">
+              <label for="layer-picker">已添加</label>
+              <select id="layer-picker" disabled><option disabled>没有饰品</option></select>
+              <button class="quiet" id="remove" disabled>删除选中</button>
+            </div>
             <label class="range"><span>大小</span><input id="size" type="range" min="6" max="250" value="45"><output id="size-value" for="size">45%</output></label>
             <label class="range"><span>旋转</span><input id="angle" type="range" min="-180" max="180" value="-12"><output id="angle-value" for="angle">−12°</output></label>
           </div>
