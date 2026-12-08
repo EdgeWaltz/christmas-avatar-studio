@@ -1,4 +1,4 @@
-import { createStickers, stickerSpecs } from './stickers.mjs?v=3';
+import { createStickers, stickerSpecs } from './stickers.mjs?v=4';
 
 const byId = id => document.getElementById(id);
 const portrait = byId('portrait');

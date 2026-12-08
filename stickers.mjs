@@ -1,5 +1,5 @@
 export const stickerSpecs = {
-  hat: ['经典圣诞帽', .52, .53, .21, -12],
+  hat: ['经典圣诞帽', .50, .53, .22, -12],
   antlers: ['驯鹿角', .54, .5, .24, 0],
   scarf: ['针织围巾', .53, .5, .78, 0],
   holly: ['冬青果', .24, .73, .29, 10],
@@ -9,17 +9,17 @@ export const stickerSpecs = {
 
 // Each rectangle isolates one illustration on the transparent sticker sheet.
 const crops = {
-  hat: [8, 74, 508, 397],
-  antlers: [516, 19, 505, 470],
-  scarf: [1028, 60, 504, 451],
-  holly: [20, 585, 474, 352],
-  snow: [548, 516, 439, 483],
-  bow: [1018, 569, 513, 416],
+  hat: [25, 69, 477, 406],
+  antlers: [531, 51, 474, 423],
+  scarf: [1036, 85, 481, 395],
+  holly: [19, 581, 473, 406],
+  snow: [556, 542, 423, 450],
+  bow: [1019, 563, 500, 417],
 };
 
 export async function createStickers() {
   const sheet = new Image();
-  sheet.src = new URL('./assets/christmas-stickers.png', import.meta.url).href;
+  sheet.src = new URL('./assets/christmas-stickers.png?v=4', import.meta.url).href;
   await sheet.decode();
   return Object.fromEntries(Object.entries(crops).map(([name, [x, y, width, height]]) => {
     const canvas = document.createElement('canvas');
