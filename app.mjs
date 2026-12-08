@@ -12,6 +12,8 @@ const size = byId('size');
 const angle = byId('angle');
 const status = byId('status');
 const shelf = byId('stickers');
+const adjust = document.querySelector('.adjust');
+const mobile = matchMedia('(max-width: 770px)');
 const art = createStickers();
 const hint = '拖动照片上的装饰可调整位置。';
 const items = [];
@@ -51,8 +53,20 @@ export function hatPlacement(box, width, height, eyes = []) {
 function resizePhoto() {
   const ratio = (source.naturalWidth || 1) / (source.naturalHeight || 1);
   photo.style.aspectRatio = ratio;
-  frame.style.width = 'min(100%, ' + (Math.min(460, ratio * 336) + 16) + 'px)';
+  frame.style.setProperty('--photo-ratio', ratio);
+  frame.style.setProperty('--frame-width', (Math.min(460, ratio * 336) + 16) + 'px');
   for (const item of items) position(item);
+}
+
+function placeAdjustment() {
+  (mobile.matches ? drop : shelf).after(adjust);
+}
+
+function showMobileAdjustment() {
+  if (!mobile.matches) return;
+  if (photo.getBoundingClientRect().top < 8 || adjust.getBoundingClientRect().bottom > window.innerHeight) {
+    drop.scrollIntoView({ block: 'start' });
+  }
 }
 
 function position(item) {
@@ -170,7 +184,10 @@ for (const [kind, [label]] of Object.entries(stickerSpecs)) {
   img.alt = '';
   button.append(img, document.createTextNode(label));
   button.addEventListener('click', () => {
-    if (add(kind)) tell(hint);
+    if (add(kind)) {
+      tell(hint);
+      showMobileAdjustment();
+    }
   });
   shelf.append(button);
 }
@@ -255,6 +272,7 @@ async function autoHat() {
       return;
     }
     tell(faces.length > 1 ? '已给画面中最大的人脸戴帽，也可手动调整。' : '已自动戴帽，可以拖动或调整大小。');
+    showMobileAdjustment();
   } catch {
     if (current === source && request === revision) tell('暂时无法识别人脸。你可以挑选装饰，手动调整。');
   } finally {
@@ -341,5 +359,7 @@ angle.addEventListener('input', () => {
   refresh();
 });
 portrait.addEventListener('load', resizePhoto);
+mobile.addEventListener('change', placeAdjustment);
+placeAdjustment();
 add('hat');
 resizePhoto();

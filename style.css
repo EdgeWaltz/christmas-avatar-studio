@@ -62,7 +62,7 @@ button:not(:disabled):active { transform: translateY(1px); }
 .mat-flake { position: absolute; color: #e8dcb0; opacity: .72; z-index: -1; user-select: none; }
 .first { left: 7%; top: 15%; font-size: 30px; }.second { right: 7%; bottom: 14%; font-size: 37px; }
 .third { left: 10%; bottom: 18%; font-size: 17px; }.fourth { right: 10%; top: 16%; font-size: 23px; }
-.frame { width: min(352px, 100%); background: #fffaf0; padding: 8px; border-radius: 8px; box-shadow: 0 12px 25px #112b20a0; }
+.frame { width: min(var(--frame-width, 352px), 100%); background: #fffaf0; padding: 8px; border-radius: 8px; box-shadow: 0 12px 25px #112b20a0; }
 .photo { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 3px; background: #d6dfd0; }
 .photo > img { width: 100%; height: 100%; display: block; object-fit: fill; }
 #layers { position: absolute; inset: 0; pointer-events: none; }
@@ -107,7 +107,12 @@ button:not(:disabled):active { transform: translateY(1px); }
   .intro { padding: 31px 0 25px; }
   .intro-flake { left: 1%; top: 30%; font-size: 20px; }
   .intro-star { right: 1%; top: 30%; font-size: 20px; }
-  .mat { min-height: 0; padding: 16px 21px; }
+  .mat { min-height: 0; padding: 12px 16px; scroll-margin-top: 8px; }
+  .frame { max-width: calc(min(336px, 52svh) * var(--photo-ratio, 1) + 16px); }
+  .preview .adjust { margin: 10px 12px 0; padding: 4px 6px 7px; }
+  .preview .range { min-height: 42px; }
+  .preview .range input { height: 36px; }
+  .preview-foot { border-top: 1px solid var(--line); }
 }
 @media (max-width: 400px) {
   .header-inner { min-height: 56px; }
